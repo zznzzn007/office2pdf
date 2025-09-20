@@ -1,0 +1,106 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Office to PDF</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        margin: 0;
+        padding: 0;
+        background-color: #f4f4f9;
+        color: #333;
+      }
+      header {
+        background: #0078d7;
+        color: white;
+        padding: 1rem 0;
+        text-align: center;
+      }
+      main {
+        padding: 2rem;
+        max-width: 600px;
+        margin: auto;
+        background: white;
+        border-radius: 8px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+      }
+      h1 {
+        margin-bottom: 1rem;
+      }
+      form {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+      }
+      input[type="file"] {
+        padding: 0.5rem;
+      }
+      button {
+        padding: 0.5rem 1rem;
+        background: #0078d7;
+        color: white;
+        border: none;
+        border-radius: 4px;
+        cursor: pointer;
+      }
+      button:disabled {
+        background: #ccc;
+        cursor: not-allowed;
+      }
+      #meta, #downloadArea {
+        margin-top: 1rem;
+      }
+      a {
+        color: #0078d7;
+        text-decoration: none;
+      }
+      a:hover {
+        text-decoration: underline;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Office to PDF Converter</h1>
+    </header>
+    <main>
+      <form id="uploadForm">
+        <label for="fileInput">选择文件:</label>
+        <input type="file" id="fileInput" name="file" />
+        <button type="button" id="uploadBtn">上传</button>
+      </form>
+      <div id="meta"></div>
+      <button id="convertBtn" disabled>转换为 PDF</button>
+      <div id="downloadArea"></div>
+    </main>
+    <script>
+      let savedName = null;
+      document.getElementById('uploadBtn').addEventListener('click', async () => {
+        const fi = document.getElementById('fileInput');
+        if (!fi.files.length) return alert('请选择文件');
+        const form = new FormData();
+        form.append('file', fi.files[0]);
+        const r = await fetch('/upload', {method:'POST', body: form});
+        const j = await r.json();
+        document.getElementById('meta').innerText = '文件: ' + j.filename;
+        savedName = j.saved;
+        document.getElementById('convertBtn').disabled = false;
+      });
+
+      document.getElementById('convertBtn').addEventListener('click', async () => {
+        if (!savedName) return alert('没有上传文件');
+        const r = await fetch('/convert', {method:'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify({saved_name: savedName})});
+        const j = await r.json();
+        const dl = document.createElement('a');
+        dl.href = '/download/' + j.output;
+        dl.innerText = '下载 ' + j.output;
+        dl.download = j.output;
+        document.getElementById('downloadArea').innerHTML = '';
+        document.getElementById('downloadArea').appendChild(dl);
+      });
+    </script>
+  </body>
+</html>
