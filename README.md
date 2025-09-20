@@ -1,6 +1,6 @@
 # office2pdf
 
-简单的 FastAPI 项目，用于把 Office 文件转换为 PDF（演示用占位实现）。
+用于把 Office 文件转换为 PDF（演示用占位实现）。
 
 运行（Windows PowerShell）:
 
